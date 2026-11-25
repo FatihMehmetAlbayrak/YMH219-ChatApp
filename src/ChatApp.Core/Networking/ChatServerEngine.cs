@@ -72,8 +72,8 @@ public sealed class ChatServerEngine : IDisposable
         if (IsRunning)
             throw new InvalidOperationException("Sunucu zaten çalışıyor.");
 
-        if (port is < 1 or > 65535)
-            throw new ArgumentOutOfRangeException(nameof(port), "Port 1 ile 65535 arasında olmalıdır.");
+        if (port is < 0 or > 65535)
+            throw new ArgumentOutOfRangeException(nameof(port), "Port 0 ile 65535 arasında olmalıdır.");
 
         _cts = new CancellationTokenSource();
         _listener = new TcpListener(bindAddress, port);
