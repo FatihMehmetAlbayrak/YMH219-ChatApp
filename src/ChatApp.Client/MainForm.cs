@@ -55,9 +55,9 @@ public sealed class MainForm : Form
         PlaceholderText = "Mesajınızı yazın... (Özel mesaj için sağdan kullanıcı seçin)",
         Enabled = false
     };
-    private readonly Button _btnSend = new() { Text = "Mesaj Gönder", Width = 120, Height = 30, Enabled = false };
-    private readonly Button _btnSaveChat = new() { Text = "Geçmişi Kaydet (.txt)", Width = 145, Height = 30 };
-    private readonly Button _btnClearChat = new() { Text = "Temizle", Width = 80, Height = 30 };
+    private readonly Button _btnSend = new() { Text = "Mesaj Gönder", AutoSize = true, Height = 30, Padding = new Padding(8, 2, 8, 2), Enabled = false };
+    private readonly Button _btnSaveChat = new() { Text = "Geçmişi Kaydet (.txt)", AutoSize = true, Height = 30, Padding = new Padding(6, 2, 6, 2) };
+    private readonly Button _btnClearChat = new() { Text = "Temizle", AutoSize = true, Height = 30, Padding = new Padding(6, 2, 6, 2) };
 
     public MainForm()
     {
@@ -179,7 +179,7 @@ public sealed class MainForm : Form
         var actionFlow = new FlowLayoutPanel
         {
             Dock = DockStyle.Right,
-            Width = 365,
+            AutoSize = true,
             FlowDirection = FlowDirection.LeftToRight,
             WrapContents = false
         };

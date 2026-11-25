@@ -11,8 +11,8 @@ public sealed class MainForm : Form
 
     private readonly ComboBox _cmbBindIp = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 140 };
     private readonly NumericUpDown _numPort = new() { Minimum = 1024, Maximum = 65535, Value = 5000, Width = 80 };
-    private readonly Button _btnStart = new() { Text = "Sunucuyu Başlat", Width = 135, Height = 30 };
-    private readonly Button _btnStop = new() { Text = "Sunucuyu Durdur", Width = 135, Height = 30, Enabled = false };
+    private readonly Button _btnStart = new() { Text = "Sunucuyu Başlat", AutoSize = true, Height = 30, Padding = new Padding(8, 2, 8, 2) };
+    private readonly Button _btnStop = new() { Text = "Sunucuyu Durdur", AutoSize = true, Height = 30, Padding = new Padding(8, 2, 8, 2), Enabled = false };
     private readonly Label _lblStatus = new()
     {
         Text = "● DURDURULDU",
@@ -45,9 +45,9 @@ public sealed class MainForm : Form
     };
 
     private readonly TextBox _txtAnnouncement = new() { PlaceholderText = "Tüm istemcilere sistem duyurusu yazın..." };
-    private readonly Button _btnSendAnnouncement = new() { Text = "Duyuru Gönder", Width = 125, Height = 28, Enabled = false };
-    private readonly Button _btnSaveLogs = new() { Text = "Logları Kaydet (.txt)", Width = 140, Height = 28 };
-    private readonly Button _btnClearLogs = new() { Text = "Logları Temizle", Width = 120, Height = 28 };
+    private readonly Button _btnSendAnnouncement = new() { Text = "Duyuru Gönder", AutoSize = true, Height = 28, Padding = new Padding(6, 2, 6, 2), Enabled = false };
+    private readonly Button _btnSaveLogs = new() { Text = "Logları Kaydet (.txt)", AutoSize = true, Height = 28, Padding = new Padding(6, 2, 6, 2) };
+    private readonly Button _btnClearLogs = new() { Text = "Logları Temizle", AutoSize = true, Height = 28, Padding = new Padding(6, 2, 6, 2) };
 
     public MainForm()
     {
@@ -137,7 +137,7 @@ public sealed class MainForm : Form
         {
             Dock = DockStyle.Fill,
             Orientation = Orientation.Vertical,
-            SplitterDistance = 490,
+            SplitterDistance = 420,
             Padding = new Padding(10)
         };
         split.Panel1.Controls.Add(clientsGroup);
@@ -156,7 +156,7 @@ public sealed class MainForm : Form
         var rightButtons = new FlowLayoutPanel
         {
             Dock = DockStyle.Right,
-            Width = 410,
+            AutoSize = true,
             FlowDirection = FlowDirection.LeftToRight,
             WrapContents = false
         };
