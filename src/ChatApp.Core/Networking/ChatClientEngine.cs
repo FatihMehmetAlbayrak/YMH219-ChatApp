@@ -24,6 +24,7 @@ public sealed class ChatClientEngine : IDisposable
     public event Action<string>? Disconnected;
     public event Action<ChatMessage>? MessageReceived;
     public event Action<IReadOnlyList<string>>? UserListUpdated;
+    public event Action<string>? TypingReceived;
     public event Action<string>? ErrorOccurred;
 
     public async Task ConnectAsync(string host, int port, string username, string room = "Genel")
@@ -125,6 +126,29 @@ public sealed class ChatClientEngine : IDisposable
         await SendInternalAsync(msg, _cts.Token).ConfigureAwait(false);
     }
 
+    public async Task SendTypingAsync()
+    {
+        if (!IsConnected || _cts is null)
+            return;
+
+        var msg = new ChatMessage
+        {
+            Type = MessageType.Typing,
+            Sender = Username,
+            Room = CurrentRoom,
+            Timestamp = DateTime.Now
+        };
+
+        try
+        {
+            await SendInternalAsync(msg, _cts.Token).ConfigureAwait(false);
+        }
+        catch
+        {
+            // Yazıyor bildirimi gönderilemezse yoksay.
+        }
+    }
+
     public async Task DisconnectAsync(string reason = "Kullanıcı bağlantıyı kesti.")
     {
         if (_cts is null)
@@ -207,6 +231,13 @@ public sealed class ChatClientEngine : IDisposable
                 if (msg.Type == MessageType.UserList)
                 {
                     UserListUpdated?.Invoke(msg.Users ?? []);
+                }
+                else if (msg.Type == MessageType.Typing)
+                {
+                    if (!string.Equals(msg.Sender, Username, StringComparison.OrdinalIgnoreCase))
+                    {
+                        TypingReceived?.Invoke(msg.Sender);
+                    }
                 }
                 else
                 {

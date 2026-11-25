@@ -352,6 +352,11 @@ public sealed class ChatServerEngine : IDisposable
                 await HandleRoomChangeAsync(senderSession, msg.Room).ConfigureAwait(false);
                 break;
 
+            case MessageType.Typing:
+                msg.Room = senderSession.Info.Room;
+                await BroadcastToRoomExceptAsync(senderSession.Info.Room, senderSession.Info.Id, msg).ConfigureAwait(false);
+                break;
+
             case MessageType.Leave:
                 senderSession.TcpClient.Close();
                 break;
@@ -445,6 +450,15 @@ public sealed class ChatServerEngine : IDisposable
     {
         IEnumerable<Task> tasks = _clients.Values
             .Where(c => string.Equals(c.Info.Room, room, StringComparison.OrdinalIgnoreCase))
+            .Select(c => SafeSendAsync(c, message));
+
+        return Task.WhenAll(tasks);
+    }
+
+    private Task BroadcastToRoomExceptAsync(string room, string excludedClientId, ChatMessage message)
+    {
+        IEnumerable<Task> tasks = _clients.Values
+            .Where(c => c.Info.Id != excludedClientId && string.Equals(c.Info.Room, room, StringComparison.OrdinalIgnoreCase))
             .Select(c => SafeSendAsync(c, message));
 
         return Task.WhenAll(tasks);

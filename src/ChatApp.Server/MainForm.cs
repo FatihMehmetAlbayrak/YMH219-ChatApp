@@ -8,22 +8,29 @@ namespace ChatApp.Server;
 public sealed class MainForm : Form
 {
     private readonly ChatServerEngine _server = new();
+    private int _messageCount;
 
-    private readonly ComboBox _cmbBindIp = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 140 };
-    private readonly NumericUpDown _numPort = new() { Minimum = 1024, Maximum = 65535, Value = 5000, Width = 80 };
-    private readonly Button _btnStart = new() { Text = "Sunucuyu Başlat", AutoSize = true, Height = 30, Padding = new Padding(8, 2, 8, 2) };
-    private readonly Button _btnStop = new() { Text = "Sunucuyu Durdur", AutoSize = true, Height = 30, Padding = new Padding(8, 2, 8, 2), Enabled = false };
+    private readonly ComboBox _cmbBindIp = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 145, BackColor = Color.FromArgb(40, 45, 56), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+    private readonly NumericUpDown _numPort = new() { Minimum = 1024, Maximum = 65535, Value = 5000, Width = 78, BackColor = Color.FromArgb(40, 45, 56), ForeColor = Color.White };
+    private readonly Button _btnStart = new() { Text = "Sunucuyu Başlat", AutoSize = true, Height = 30, Padding = new Padding(8, 2, 8, 2), Cursor = Cursors.Hand };
+    private readonly Button _btnStop = new() { Text = "Sunucuyu Durdur", AutoSize = true, Height = 30, Padding = new Padding(8, 2, 8, 2), Enabled = false, Cursor = Cursors.Hand };
     private readonly Label _lblStatus = new()
     {
         Text = "● DURDURULDU",
         AutoSize = true,
         Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-        ForeColor = Color.Firebrick
+        ForeColor = Color.FromArgb(248, 113, 113)
     };
     private readonly Label _lblLocalIp = new()
     {
         AutoSize = true,
-        ForeColor = Color.DimGray
+        ForeColor = Color.FromArgb(148, 163, 184)
+    };
+    private readonly Label _lblStats = new()
+    {
+        Text = "Mesaj: 0",
+        AutoSize = true,
+        ForeColor = Color.FromArgb(147, 197, 253)
     };
 
     private readonly ListView _lvClients = new()
@@ -31,7 +38,10 @@ public sealed class MainForm : Form
         Dock = DockStyle.Fill,
         View = View.Details,
         FullRowSelect = true,
-        GridLines = true
+        GridLines = false,
+        BackColor = Color.FromArgb(24, 26, 31),
+        ForeColor = Color.Gainsboro,
+        BorderStyle = BorderStyle.None
     };
 
     private readonly RichTextBox _rtbLogs = new()
@@ -44,17 +54,19 @@ public sealed class MainForm : Form
         BorderStyle = BorderStyle.None
     };
 
-    private readonly TextBox _txtAnnouncement = new() { PlaceholderText = "Tüm istemcilere sistem duyurusu yazın..." };
-    private readonly Button _btnSendAnnouncement = new() { Text = "Duyuru Gönder", AutoSize = true, Height = 28, Padding = new Padding(6, 2, 6, 2), Enabled = false };
-    private readonly Button _btnSaveLogs = new() { Text = "Logları Kaydet (.txt)", AutoSize = true, Height = 28, Padding = new Padding(6, 2, 6, 2) };
-    private readonly Button _btnClearLogs = new() { Text = "Logları Temizle", AutoSize = true, Height = 28, Padding = new Padding(6, 2, 6, 2) };
+    private readonly TextBox _txtAnnouncement = new() { PlaceholderText = "Tüm istemcilere sistem duyurusu yazın...", BackColor = Color.FromArgb(40, 45, 56), ForeColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
+    private readonly Button _btnSendAnnouncement = new() { Text = "Duyuru Gönder", AutoSize = true, Height = 28, Padding = new Padding(6, 2, 6, 2), BackColor = Color.FromArgb(43, 92, 230), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Enabled = false };
+    private readonly Button _btnSaveLogs = new() { Text = "Logları Kaydet (.txt)", AutoSize = true, Height = 28, Padding = new Padding(6, 2, 6, 2), BackColor = Color.FromArgb(55, 65, 81), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+    private readonly Button _btnClearLogs = new() { Text = "Logları Temizle", AutoSize = true, Height = 28, Padding = new Padding(6, 2, 6, 2), BackColor = Color.FromArgb(55, 65, 81), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
 
     public MainForm()
     {
         Text = "YMH219 Chat Sunucusu";
         MinimumSize = new Size(920, 580);
-        Size = new Size(1020, 640);
+        Size = new Size(1040, 650);
         StartPosition = FormStartPosition.CenterScreen;
+        BackColor = Color.FromArgb(22, 25, 31);
+        ForeColor = Color.White;
         Font = new Font("Segoe UI", 9.5F);
 
         InitializeLayout();
@@ -69,7 +81,7 @@ public sealed class MainForm : Form
             Dock = DockStyle.Top,
             Height = 76,
             Padding = new Padding(12, 10, 12, 8),
-            BackColor = Color.FromArgb(243, 245, 249)
+            BackColor = Color.FromArgb(30, 34, 42)
         };
 
         var controlsFlow = new FlowLayoutPanel
@@ -106,6 +118,8 @@ public sealed class MainForm : Form
         statusPanel.Controls.Add(_lblStatus);
         statusPanel.Controls.Add(new Label { Text = " | ", AutoSize = true, ForeColor = Color.Gray });
         statusPanel.Controls.Add(_lblLocalIp);
+        statusPanel.Controls.Add(new Label { Text = " | ", AutoSize = true, ForeColor = Color.Gray });
+        statusPanel.Controls.Add(_lblStats);
 
         topPanel.Controls.Add(controlsFlow);
         topPanel.Controls.Add(statusPanel);
@@ -120,6 +134,7 @@ public sealed class MainForm : Form
         {
             Text = "Bağlı İstemciler (0)",
             Dock = DockStyle.Fill,
+            ForeColor = Color.FromArgb(180, 190, 210),
             Padding = new Padding(8)
         };
         clientsGroup.Controls.Add(_lvClients);
@@ -129,6 +144,7 @@ public sealed class MainForm : Form
         {
             Text = "Sunucu Olay ve Mesaj Günlüğü",
             Dock = DockStyle.Fill,
+            ForeColor = Color.FromArgb(180, 190, 210),
             Padding = new Padding(8)
         };
         logsGroup.Controls.Add(_rtbLogs);
@@ -149,7 +165,7 @@ public sealed class MainForm : Form
             Dock = DockStyle.Bottom,
             Height = 52,
             Padding = new Padding(12, 8, 12, 8),
-            BackColor = Color.FromArgb(243, 245, 249)
+            BackColor = Color.FromArgb(30, 34, 42)
         };
 
         _txtAnnouncement.Dock = DockStyle.Fill;
@@ -222,7 +238,7 @@ public sealed class MainForm : Form
             _btnSendAnnouncement.Enabled = running;
 
             _lblStatus.Text = running ? "● ÇALIŞIYOR" : "● DURDURULDU";
-            _lblStatus.ForeColor = running ? Color.ForestGreen : Color.Firebrick;
+            _lblStatus.ForeColor = running ? Color.FromArgb(74, 222, 128) : Color.FromArgb(248, 113, 113);
 
             if (!running)
             {
@@ -235,6 +251,8 @@ public sealed class MainForm : Form
         _server.ServerLog += text => RunOnUi(() => AppendLog(text, Color.LightSkyBlue));
         _server.MessageLogged += msg => RunOnUi(() =>
         {
+            _messageCount++;
+            _lblStats.Text = $"Mesaj: {_messageCount}";
             Color color = msg.Type switch
             {
                 MessageType.Private => Color.Plum,

@@ -14,6 +14,7 @@ public enum MessageType
     Private,
     RoomChange,
     UserList,
+    Typing,
     System,
     Error
 }
